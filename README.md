@@ -71,6 +71,8 @@ uv run python scripts/e2e.py path\to\node_modules\n8n\bin\n8n
 
 ## Limits
 
+- **The n8n workflows have not yet been run inside n8n.** The Python tests cover the API they call.
+
 - The LLM path is tested against a fake HTTP endpoint only, not a real model. No accuracy is claimed.
 - Rules are a short English and Arabic keyword list, not a trained classifier.
 - The mail service is simulated. A real one should honour the idempotency key.
