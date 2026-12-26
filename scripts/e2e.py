@@ -52,6 +52,9 @@ def n8n(*args):
         raise SystemExit(f"n8n {args[0]} failed:\n{done.stdout}{done.stderr}")
 
 
+# n8n 1.x activates with update:workflow, 2.x with publish:workflow
+major = int(json.loads((Path(n8n_bin).parent.parent / "package.json").read_text("utf-8"))["version"].split(".")[0])
+
 try:
     credential = work / "credential.json"
     credential.write_text(json.dumps([{"id": "replygateAuto1", "name": "replygate automation key",
@@ -61,7 +64,10 @@ try:
     credential.unlink()
     for file, workflow_id in (("intake", "replygateIntake1"), ("sender", "replygateSender1")):
         n8n("import:workflow", f"--input={ROOT / 'n8n' / (file + '.json')}")
-        n8n("publish:workflow", f"--id={workflow_id}")
+        if major >= 2:
+            n8n("publish:workflow", f"--id={workflow_id}")
+        else:
+            n8n("update:workflow", f"--id={workflow_id}", "--active=true")
 
     start("api", sys.executable, "-m", "uvicorn", "--factory", "replygate.app:from_env", "--port", "8000")
     start("mailbox", sys.executable, "examples/mailbox.py")

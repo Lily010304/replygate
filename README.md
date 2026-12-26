@@ -52,7 +52,7 @@ In a second terminal, start the **simulated** mail service: `uv run python examp
 
 In n8n: create a "Header Auth" credential named `replygate automation key`
 (header `X-API-Key`, value = the automation key), import `n8n/intake.json` and `n8n/sender.json`,
-select the credential in their HTTP nodes, and publish both.
+select the credential in their HTTP nodes, and publish (2.x) or activate (1.x) both.
 
 Optional LLM (any OpenAI-compatible endpoint): set `LLM_BASE_URL`, `LLM_MODEL` and, if needed,
 `LLM_API_KEY`.
@@ -63,7 +63,9 @@ Optional LLM (any OpenAI-compatible endpoint): set `LLM_BASE_URL`, `LLM_MODEL` a
 uv run pytest
 ```
 
-End to end with a real n8n (imports both workflows into a throwaway n8n folder):
+End to end with a real n8n (imports both workflows into a throwaway n8n folder). It checks that a
+redelivered webhook is stored once, nothing is sent before approval, an approved reply is sent once,
+and a refused address stops after 3 attempts. The first run takes several minutes:
 
 ```powershell
 uv run python scripts/e2e.py path\to\node_modules\n8n\bin\n8n
@@ -71,8 +73,8 @@ uv run python scripts/e2e.py path\to\node_modules\n8n\bin\n8n
 
 ## Limits
 
-- **The n8n workflows have not yet been run inside n8n.** The Python tests cover the API they call.
-
+- The end-to-end run used n8n 1.123.112 on Node 22, on one Windows machine, with the simulated mail
+  service. n8n 2.x has not been run.
 - The LLM path is tested against a fake HTTP endpoint only, not a real model. No accuracy is claimed.
 - Rules are a short English and Arabic keyword list, not a trained classifier.
 - The mail service is simulated. A real one should honour the idempotency key.
